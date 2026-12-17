@@ -84,6 +84,23 @@ def logout():
     flash('Has salido de la sesion')
     return redirect(url_for('main'))
 
+@app.route('/URL/<codigo>')
+def recortador(codigo):
+    """PARTE 2b: recortador de URLs. Busca el código en la tabla urls y redirige
+    a su dirección. Si el código no existe, vuelve a la página de inicio."""
+    if not session.get('logged_in'):
+        return redirect(url_for('login'))
+    conn = mysql.connect()
+    try:
+        cursor = conn.cursor()
+        cursor.execute("SELECT url FROM urls WHERE codigo=%s", (codigo,))
+        fila = cursor.fetchone()
+    finally:
+        conn.close()
+    if fila is None:
+        flash('El código ' + codigo + ' no existe')
+        return redirect(url_for('main'))
+    return redirect(fila[0], code=307)
 
 @app.route('/iluminacion')
 def iluminacion():

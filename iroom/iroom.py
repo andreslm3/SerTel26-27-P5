@@ -84,6 +84,7 @@ def logout():
     flash('Has salido de la sesion')
     return redirect(url_for('main'))
 
+
 @app.route('/URL/<codigo>')
 def recortador(codigo):
     """PARTE 2b: recortador de URLs. Busca el código en la tabla urls y redirige
@@ -102,6 +103,7 @@ def recortador(codigo):
         return redirect(url_for('main'))
     return redirect(fila[0], code=307)
 
+
 @app.route('/iluminacion')
 def iluminacion():
     return render_template('iluminacion.html')
@@ -109,11 +111,28 @@ def iluminacion():
 
 @app.route('/setcolor', methods=['GET'])
 def setcolor():
-    """
-        PARTE 3: INSERTE AQUI EL CÓDIGO PARA GUARDAR EL COLOR DE LA BASE DE DATOS
-        CUANDO SE RECIBE DESDE EL CLIENTE POR AJAX
-    """
-    return jsonify({'pendiente': 'Parte 3'})
+    """PARTE 3: recibe por AJAX el color elegido (p. ej. '#4A453F'), lo separa en
+    rojo, verde y azul y guarda los tres valores en la BD."""
+    if not session.get('logged_in'):
+        abort(401)
+    color = request.args.get('color', '')
+    if len(color) != 7 or color[0] != '#':
+        return jsonify({'error': 'Color no válido'}), 400
+    try:
+        red = int(color[1:3], 16)     # '4A' -> 74
+        green = int(color[3:5], 16)   # '45' -> 69
+        blue = int(color[5:7], 16)    # '3F' -> 63
+    except ValueError:
+        return jsonify({'error': 'Color no válido'}), 400
+    conn = mysql.connect()
+    try:
+        cursor = conn.cursor()
+        cursor.executemany("INSERT INTO sensors(nombre, valor) VALUES (%s, %s)",
+                           [('red', red), ('green', green), ('blue', blue)])
+        conn.commit()
+    finally:
+        conn.close()
+    return jsonify({'color': color, 'red': red, 'green': green, 'blue': blue})
 
 
 if __name__ == '__main__':

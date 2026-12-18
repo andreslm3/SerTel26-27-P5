@@ -17,7 +17,7 @@
             contentType: "application/json; charset=utf-8",
             data: { color: $('input[name="colorLight"]').val() },
             success: function(data) {
-                // $('#result').text(data.color);
+              $('#result').text('Color guardado: ' + data.color + ' (R=' + data.red + ', G=' + data.green + ', B=' + data.blue + ')');
             }
         });     
     });
